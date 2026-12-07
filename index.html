@@ -304,6 +304,11 @@ function promptParts(){
     ['','- Use https://github.com/multilogin/multilogin-cloud-phone-agent and follow its AGENTS.md.'],
     ['','- The toolkit reads the token as MLX_TOKEN: set it from MULTILOGIN_API_TOKEN.'],
     ['','- Run `make doctor` first. Always stop the phone when the task ends: minutes are billed.']);
+  p.push(['',''],['h','Creating and editing'],
+    ['','- Before creating or changing a profile or a phone, read that endpoint in the API reference (or the toolkit docs) and list every field it accepts, optional ones too.'],
+    ['','- Fill every field that follows from my request: use case and target apps, OS and version, proxy, name, folder, tags, notes. Optional doesn\'t mean skip.'],
+    ['','- If a field matters and my request doesn\'t say, use the value Multilogin recommends for that use case, or ask me once about all missing fields together.'],
+    ['','- After saving, read the object back and show me a short table: field, value, why.']);
   p.push(['',''],['h','Rules'],
     ['','- Ask me before deleting anything or spending paid resources (proxy traffic, phone minutes).'],
     ['','- If the API answers 401, the long token has expired: ask me for a new short token and swap it again.'],
