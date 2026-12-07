@@ -244,11 +244,11 @@ pre .h{color:var(--blue);font-weight:500}
         </div>
         <div class="grid">
           <div>
-            <div class="st"><div class="num">1</div><div><h2>Copy your API token</h2><div id="s1"></div></div></div>
-            <div class="st"><div class="num">2</div><div>
+            <div class="st"><div class="num">1</div><div>
               <h2>Paste this prompt into your agent</h2>
               <div class="box"><div class="boxh"><button class="btn pr" id="copy" style="height:32px"><i class="ms">content_copy</i>Copy prompt</button></div><pre id="prompt"></pre></div>
             </div></div>
+            <div class="st"><div class="num">2</div><div><h2>Copy your API token</h2><div id="s1"></div></div></div>
             <div class="st"><div class="num">3</div><div>
               <h2>Ask it in plain words</h2>
               <div class="tasks" id="tasks"></div>
@@ -266,11 +266,12 @@ pre .h{color:var(--blue);font-weight:500}
       <li>AI automation sits under Favorites</li>
       <li>The cloud phone setup is part of the same prompt. The first-visit hint and red dot replace a separate cloud phone onboarding</li>
       <li>Free plan sees the page too, with the upgrade message: API access is not included in the Free plan</li>
-      <li>Built for today's API access: there is no key manager in the app yet, so step 1 copies the short 30-minute token that Info used to show. It lives 30 minutes and has the user's full role access to the workspace</li>
+      <li>Built for today's API access: there is no key manager in the app yet, so step 2 copies the short 30-minute token that Info used to show. It lives 30 minutes and has the user's full role access to the workspace</li>
       <li>The prompt tells the agent to swap the short token once for an automation token for 1 month (GET /workspace/automation_token) and keep it in .env. With Create token from the BRD, the swap goes away</li>
-      <li>When the key manager ships, step 1 changes to Create key with name, role and expiry. The rest of the page stays</li>
+      <li>When the key manager ships, step 2 changes to Create key with name, role and expiry. The rest of the page stays</li>
       <li>Token, workspace ID, folder ID and plan numbers are sample data</li>
       <li>To confirm: launcher start URL and parameters, and the expiration periods for the automation token</li>
+      <li>The prompt comes first: the agent reads it, then asks for the token, so the user copies the token right when it is needed</li>
     </ul>
   </details>
 </div>
@@ -288,7 +289,7 @@ const TASKS=[['group_add','Create 5 profiles for TikTok in "Default folder", eac
 
 function promptParts(){
   const p=[['h','Connect to my Multilogin X workspace and help me automate it.'],['',''],['h','Access'],
-    ['','- I\'ll paste a short token from Multilogin. It works for 30 minutes. Right away swap it for a long one:'],
+    ['','- Ask me for my Multilogin API token. It works for 30 minutes. Right away swap it for a long one:'],
     ['','  GET https://api.multilogin.com/workspace/automation_token?expiration_period=1mo'],
     ['','  Header: Authorization: Bearer <short token>. The new token is in data.token.'],
     ['','- Save the new token in .env as MULTILOGIN_API_TOKEN and use only it. Never print or log either token.'],
@@ -328,7 +329,7 @@ function render(){
   $('stats').innerHTML=st.map(r=>'<div class="'+r[3]+'"><i class="ms">'+r[0]+'</i>'+r[1]+'<span>'+r[2]+'</span></div>').join('');
   $('rows').innerHTML=ROWS.map(r=>'<tr><td><span class="cb"></span></td><td><i class="ms">star</i></td><td><span class="pl"><i class="ms f" style="font-size:18px">play_arrow</i></span></td><td>'+esc(r[0])+'<small>00:00</small></td><td>'+(r[4]?'<i class="ms f" style="color:#e5372b">smart_display</i>':'')+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>Default folder</td><td></td><td></td><td>'+r[3]+'</td><td><i class="ms">more_vert</i></td></tr>').join('');
   $('s1').innerHTML=S.plan==='pro'
-    ?'<p>Works for 30 minutes. Paste it when your agent asks: it swaps the token once for one that lasts a month, so you copy it only once. The agent gets the same access as you (Owner)</p><button class="btn pr" id="copy-tok"><i class="ms">content_copy</i>Copy API token</button>'
+    ?'<p>Your agent asks for it after reading the prompt. Works for 30 minutes: the agent swaps it once for a token that lasts a month, so you copy it only once. The agent gets the same access as you (Owner)</p><button class="btn pr" id="copy-tok"><i class="ms">content_copy</i>Copy API token</button>'
     :'<div class="snack"><div class="bd"><span class="bar"></span><div class="ct"><span class="tt">API access isn\'t included in the Free plan</span><span class="ds">Available from Pro 10</span></div></div><button class="act">Upgrade</button></div>';
   $('prompt').innerHTML=promptParts().map(x=>{if(x[0]==='h')return '<span class="h">'+esc(x[1])+'</span>';return esc(x[1])}).join('\n');
   $('tasks').innerHTML=TASKS.map((t,i)=>[t,i]).map(([t,i])=>'<div class="task"><span class="t">'+esc(t[1])+'</span><button data-task="'+i+'" aria-label="Copy example"><i class="ms">content_copy</i></button></div>').join('');
