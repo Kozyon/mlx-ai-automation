@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI automation guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..24,300..400,0..1,0&display=block" rel="stylesheet">
+<style>
+/* VOICE work: product prototype for the MLX UI team
+   IDEA the Multilogin X 12.19.0 desktop app as it ships: header card, Mobile/Browser sidebar, profiles table with Info in the footer
+   PICTURE the screen itself: a new "AI automation" item under Favorites opens a guide with one copyable prompt for any AI agent
+   COLOUR from UI KIT 2025: page #eaedf3, white cards, ink #1d192b, blue #055ff0 (hover #0045b8), pale blue #f0f6ff, field #fbf7f7 with #f1eded stroke, snackbar #373535
+   TYPE Inter 14/16 as in the app, JetBrains Mono for the prompt, Material Symbols Rounded
+   LAYOUT 46px header cards, 312px sidebar card + main card; guide = steps column + 320px side panel; below 900px sidebar stacks on top */
+:root{color-scheme:light;--page:#eaedf3;--ink:#1d192b;--ink2:#1d192b;--text2:#4f4d4d;--mute:#817e7e;--sect:#c7c3c3;--line:#e0dbdb;--hair:#f1eded;--field:#fbf7f7;--blue:#055ff0;--blueH:#0045b8;--blue2:#f0f6ff;--blue2H:#dbe9ff;--grey:#f1eded;--panel:#fbf7f7;--tagB:#c6d9ff;--tagBt:#2557c6;--tagY:#ffe8ae;--tagYt:#744f06;--warn:#f79009;--ok:#12b76a;--snack:#373535;--red:#d92d20;--code:#fbf7f7}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--page)}
+body{margin:0;color:var(--ink);font:14px/20px Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+a{color:var(--blue);text-decoration:none;font-weight:500}
+a:hover{text-decoration:underline}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-size:22px;line-height:1;display:inline-block;width:1em;height:1em;overflow:hidden;vertical-align:middle;-webkit-font-smoothing:antialiased;font-feature-settings:'liga';user-select:none;flex:none;font-variation-settings:"wght" 350}
+.f{font-variation-settings:"FILL" 1}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.proto{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px 16px;background:#1d192b;color:#fff;font-size:13px}
+.proto .k{color:#c7c3c3;margin-right:6px}
+.pseg{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}
+.pseg button{border:1px solid #5c5a5a;background:transparent;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px;min-height:32px}
+.pseg button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
+.app{padding:10px 18px 18px;display:grid;gap:10px}
+.hdr{display:flex;justify-content:space-between;gap:8px;height:40px}
+.hl{background:#fff;border-radius:8px;display:flex;align-items:center;padding:0 8px 0 16px;gap:16px;overflow:hidden}
+.logo{display:flex;align-items:center;gap:4px;font-weight:700;font-size:14px;letter-spacing:.01em;padding-right:16px;border-right:1px solid var(--hair);white-space:nowrap}
+.logo .ms{color:var(--blue);font-size:24px;font-variation-settings:"wght" 600}
+.navi{display:flex;gap:4px}
+.navi span{width:44px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--ink2)}
+.navi span.on{background:var(--blue2);color:var(--blue)}
+.hr{display:flex;gap:10px}
+.sq{width:40px;height:40px;background:#fff;border-radius:6px;display:grid;place-items:center}
+.me{height:40px;background:#fff;border-radius:6px;display:flex;align-items:center;gap:8px;padding:0 8px}
+.me b{width:32px;height:32px;border-radius:50%;background:#1d3b7a;color:#fff;display:grid;place-items:center;font-weight:500}
+.main{display:grid;grid-template-columns:270px minmax(0,1fr);gap:10px;align-items:stretch;min-height:calc(100vh - 120px)}
+.sb{background:#fff;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:4px;position:relative;z-index:5}
+.seg{display:flex;background:var(--grey);border-radius:6px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:transparent;height:28px;border-radius:4px;font-weight:500;font-size:14px;cursor:pointer}
+.seg button.on{background:var(--blue);color:#fff}
+.it{display:flex;align-items:center;gap:8px;height:36px;padding:0 8px;border-radius:6px;cursor:pointer;position:relative;border:0;background:none;width:100%;text-align:left;font-size:14px;font-weight:500}
+.it:hover{background:rgba(0,0,0,.035)}
+.it.on{background:var(--blue2);color:var(--blue)}
+.it .ms{font-size:20px;color:var(--ink2)}
+.it.on .ms{color:var(--blue)}
+.it .c{margin-left:auto}
+.new{margin-left:auto;background:var(--blue);color:#fff;font:700 10px/16px Inter,sans-serif;border-radius:4px;padding:0 5px}
+.dot{position:absolute;left:20px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--red);border:2px solid #fff}
+.sep{height:1px;background:var(--hair);margin:8px 0}
+.fs{display:flex;gap:4px;margin:0 0 4px}
+.srch{flex:1;display:flex;align-items:center;justify-content:space-between;height:34px;padding:0 12px 0 16px;border-radius:6px;color:var(--mute);background:var(--field);border:1px solid var(--hair);font-size:14px;font-weight:500}
+.srch .ms{font-size:18px}
+.plus{width:34px;height:34px;border:0;border-radius:6px;background:var(--blue2);color:var(--blue);display:grid;place-items:center}
+.fold-ic{color:var(--blue)!important}
+.stats{margin-top:auto;padding-top:16px;display:grid;gap:4px}
+.stats div{display:flex;align-items:center;gap:8px;height:36px;padding:0 8px;font-size:14px;font-weight:500}
+.stats .ms{font-size:20px}
+.stats span{margin-left:auto;white-space:nowrap}
+.stats .dim{color:var(--sect)}
+.pro{background:var(--blue);color:#fff;font:700 10px/16px Inter,sans-serif;border-radius:4px;padding:0 5px}
+.tip{position:absolute;left:calc(100% + 16px);top:-10px;width:300px;background:var(--snack);color:#fff;border-radius:8px;padding:8px 16px 8px 8px;z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.18);cursor:default;font-size:14px;font-weight:400;border-left:4px solid #3381ff}
+.tip::before{content:"";position:absolute;left:-6px;top:24px;width:12px;height:12px;background:var(--snack);transform:rotate(45deg)}
+.tip b{display:block;font-weight:500;margin-bottom:2px}
+.tip p{margin:0 0 8px;color:#fff;font-size:14px;line-height:20px}
+.tip .row{display:flex;gap:8px;justify-content:flex-end}
+.tip .row span{border-radius:6px;padding:0 12px;font-weight:500;cursor:pointer;height:32px;display:inline-flex;align-items:center}
+.tip .p{background:var(--grey);color:var(--ink)}
+.card{background:#fff;border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+/* profiles list view */
+#list{display:flex;flex-direction:column;flex:1}
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px}
+.cr{display:flex;height:36px;border-radius:6px;overflow:hidden}
+.cr button{border:0;background:var(--blue);color:#fff;font-weight:500;font-size:14px;display:flex;align-items:center;gap:4px;padding:0 12px 0 8px}
+.cr button+button{border-left:1px solid #fff;padding:0 10px}
+.acts{display:flex;height:36px;background:var(--field);border:1px solid var(--hair);border-radius:6px;padding:0 6px;align-items:center;gap:2px;color:var(--sect)}
+.acts .ms{width:40px;text-align:center;font-size:20px}
+.acts .ms.d{color:var(--ink2)}
+.q{flex:1 1 240px;max-width:550px;margin-left:auto;display:flex;align-items:center;gap:6px;height:36px;background:var(--field);border:1px solid var(--hair);border-radius:6px;padding:0 12px;color:var(--mute);font-size:14px;font-weight:500}
+.q .ms:last-child{margin-left:auto;color:var(--ink2)}
+.lc{width:36px;height:36px;border-radius:6px;background:var(--blue2);color:var(--blue);display:grid;place-items:center}
+.tw{overflow-x:auto;flex:1}
+table{border-collapse:collapse;width:100%;min-width:1100px;font-size:14px}
+th{font-weight:500;text-align:left;height:46px;padding:0 16px;border-bottom:1px solid var(--hair);white-space:nowrap;background:#fbfafa}
+td{height:57px;padding:0 16px;border-bottom:1px solid var(--hair);white-space:nowrap}
+td small{display:block;color:var(--mute);font-size:12px;line-height:18px}
+.cb{width:16px;height:16px;border:1.5px solid var(--ink);border-radius:3px;display:inline-block;vertical-align:middle}
+.pl{width:34px;height:34px;border-radius:6px;background:var(--blue2);color:var(--blue);display:grid;place-items:center}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--hair);flex-wrap:wrap}
+.info{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 12px;border-radius:6px;background:var(--blue2);color:var(--blue);font-weight:500;font-size:16px;border:0}
+.info .ms{font-size:18px}
+.pg{display:flex;align-items:center;gap:14px;font-size:14px;flex-wrap:wrap}
+.pg .sel{display:inline-flex;align-items:center;gap:12px;height:36px;background:var(--field);border:1px solid var(--hair);border-radius:6px;padding:0 8px 0 12px}
+/* guide view */
+.guide{padding:24px 28px 32px}
+.crumb{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px;margin-bottom:12px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;align-items:flex-start;margin-bottom:24px}
+h1{margin:0 0 6px;font-size:24px;line-height:32px;font-weight:600}
+.lead{margin:0;color:var(--text2);font-size:14px;line-height:24px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.agents{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.ag svg{width:16px;height:16px;flex:none}
+.ag{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px 0 8px;border-radius:6px;background:var(--grey);font-size:12px;line-height:18px;font-weight:500;color:var(--mute)}
+.time{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px;white-space:nowrap}
+.grid{max-width:880px}
+.links{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;margin-top:10px}
+.st{display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 14px;padding-bottom:24px;position:relative}
+.st:not(:last-child)::before{content:"";position:absolute;left:15px;top:34px;bottom:4px;width:2px;background:var(--hair)}
+.num{width:32px;height:32px;border-radius:50%;background:var(--blue2);color:var(--blue);display:grid;place-items:center;font-weight:600}
+.st h2{margin:4px 0 4px;font-size:16px;line-height:24px;font-weight:600}
+.st p{margin:0 0 12px;color:var(--text2)}
+.btn{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 12px 0 8px;border-radius:6px;border:0;font-size:14px;line-height:20px;font-weight:500;cursor:pointer}
+.btn.pr{background:var(--blue);color:#fff}
+.btn.pr:hover{background:var(--blueH)}
+.btn.sc{background:var(--blue2);color:var(--blue)}
+.btn.sc:hover{background:var(--blue2H)}
+.btn .ms{font-size:18px}
+.snack{background:var(--snack);color:#fff;border-radius:8px;padding:8px 16px 8px 6px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.snack .bd{display:flex;flex:1 1 260px}
+.snack .bar{width:4px;border-radius:100px;background:var(--warn);flex:none}
+.snack .ct{padding-left:8px;display:grid;gap:2px}
+.snack .tt{font-weight:500}
+.snack .ds{color:#fff;font-size:14px;line-height:20px}
+.snack .act{background:var(--grey);color:var(--ink);border:0;border-radius:6px;height:32px;padding:0 12px;font-weight:500;cursor:pointer;white-space:nowrap;margin-left:auto}
+.box{border:1px solid var(--line);border-radius:8px;background:var(--code);overflow:hidden}
+.boxh{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:6px;border-bottom:1px solid var(--line);background:#fff}
+.boxh span{font-size:12px;font-weight:500;color:var(--mute)}
+pre{margin:0;padding:14px;max-height:340px;overflow:auto;font:12.5px/19px 'JetBrains Mono',ui-monospace,monospace;color:var(--ink2);white-space:pre-wrap;overflow-wrap:anywhere}
+pre .v{background:var(--tagY);color:var(--tagYt);border-radius:3px;padding:0 2px}
+pre .h{color:var(--blue);font-weight:500}
+.smallnote{font-size:12px;color:var(--mute);margin-top:6px}
+.tasks{display:grid;gap:8px}
+.task{display:flex;align-items:center;gap:8px;border:1px solid var(--hair);border-radius:8px;padding:8px 8px 8px 12px}
+.task .ms{color:var(--mute);font-size:20px}
+.task span.t{flex:1}
+.task button{border:0;background:none;width:36px;height:36px;border-radius:6px;display:grid;place-items:center;cursor:pointer;color:var(--mute)}
+.task button:hover{background:var(--grey);color:var(--ink)}
+.side{display:grid;gap:12px;position:sticky;top:8px}
+.pn{background:var(--panel);border-radius:8px;padding:14px 16px 16px}
+.pn h3{margin:0 0 10px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.pn h3 .ms{color:var(--blue);font-size:20px}
+.pn ul{margin:0;padding:0 0 0 18px;display:grid;gap:4px;color:#4a4646;font-size:13px;line-height:19px}
+.ids{display:grid;gap:8px}
+.idr{display:grid;grid-template-columns:minmax(0,1fr) 32px;gap:4px 8px;align-items:center}
+.idr small{grid-column:1/-1;color:var(--mute);font-size:12px;line-height:16px}
+.idr code{font:12px/18px 'JetBrains Mono',monospace;background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 8px;overflow-wrap:anywhere}
+.idr button{border:0;background:none;width:32px;height:32px;border-radius:6px;display:grid;place-items:center;cursor:pointer;color:var(--mute)}
+.idr button:hover{background:var(--grey);color:var(--ink)}
+.idr .ms{font-size:18px}
+.links a{display:flex;align-items:center;gap:6px}
+.links .ms{font-size:16px}
+.warnline{display:flex;gap:6px;margin-top:10px;font-size:12px;line-height:17px;color:var(--tagYt)}
+.warnline .ms{font-size:16px;color:var(--warn)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--snack);color:#fff;border-radius:8px;padding:8px 16px 8px 8px;border-left:4px solid var(--ok);font-weight:500;line-height:20px;transition:.2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.notes{background:#fff;border-radius:8px;padding:14px 18px;font-size:13px;line-height:19px}
+.notes summary{cursor:pointer;font-weight:600;font-size:14px}
+.notes ul{margin:10px 0 0;padding-left:18px;display:grid;gap:4px}
+.tok{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.tok code{flex:1 1 220px;font:12.5px/20px 'JetBrains Mono',monospace;background:var(--code);border:1px solid var(--line);border-radius:6px;padding:9px 12px;color:var(--mute);overflow-wrap:anywhere}
+.role{background:var(--tagB);color:var(--tagBt);font:500 12px/18px Inter,sans-serif;border-radius:6px;padding:3px 10px}
+.tnotes{margin:0;padding-left:18px;display:grid;gap:3px;color:#4a4646;font-size:13px;line-height:19px}
+.ov{position:fixed;inset:0;background:rgba(29,25,43,.35);display:grid;place-items:center;z-index:30;padding:16px}
+.mod{background:#fff;border-radius:12px;width:420px;max-width:100%;padding:16px 20px 18px;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.mh b{font-size:18px;font-weight:600}
+.mx{border:0;background:none;width:36px;height:36px;border-radius:6px;display:grid;place-items:center;cursor:pointer}
+.mr{display:flex;align-items:center;gap:10px;height:38px;border-bottom:1px solid var(--hair);font-size:14px}
+.mr .ms{font-size:18px;color:var(--mute)}
+.mr span,.mr .mc{margin-left:auto}
+.mc{border:0;background:none;display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-weight:500;padding:4px 6px;border-radius:6px}
+.mc:hover{background:var(--grey)}
+.mai .ms:last-child{margin-left:auto}
+.mai{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;height:40px;padding:0 8px 0 10px;border:0;border-radius:8px;background:var(--blue2);color:var(--blue);font-weight:500;cursor:pointer;text-align:left}
+.mf{display:flex;justify-content:flex-end;margin-top:14px}
+[hidden]{display:none!important}
+@media(max-width:1240px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.navi span:nth-child(n+6){display:none}}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr);min-height:0}.sb .fold{display:none}.tip{left:8px;right:8px;top:calc(100% + 10px);width:auto}.tip::before{left:40px;top:-6px}.navi{display:none}.logo{border:0;margin:0}.acts{display:none}}
+@media(max-width:600px){.app{padding:8px 8px 12px}.guide{padding:16px 14px 24px}.st{grid-template-columns:28px minmax(0,1fr);gap:0 10px}.num{width:28px;height:28px}.st:not(:last-child)::before{left:13px}.time{display:none}.proto{padding:10px 8px}.hr .sq{display:none}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="proto" role="group" aria-label="Prototype controls">
+  <b>Prototype</b>
+  <div class="pseg"><span class="k">Screen</span><button id="v-list" aria-pressed="false">Profiles</button><button id="v-guide" aria-pressed="true">AI automation</button></div>
+  <div class="pseg"><span class="k">Plan</span><button id="pl-pro" aria-pressed="true">Pro 20</button><button id="pl-free" aria-pressed="false">Free</button></div>
+  <div class="pseg"><span class="k">First visit</span><button id="fv-on" aria-pressed="false">Show hint</button><button id="fv-off" aria-pressed="true">No hint</button></div>
+</div>
+
+<div class="app">
+  <header class="hdr">
+    <div class="hl">
+      <div class="logo"><i class="ms">person</i>MULTILOGIN</div>
+      <div class="navi" aria-label="Main navigation"><span class="on"><i class="ms">devices</i></span><span><i class="ms">conversion_path</i></span><span><i class="ms">contract</i></span><span><i class="ms">extension</i></span><span><i class="ms">group</i></span><span><i class="ms">help</i></span><span><i class="ms">sell</i></span><span><i class="ms">account_balance_wallet</i></span><span><i class="ms">settings</i></span></div>
+    </div>
+    <div class="hr">
+      <div class="sq"><i class="ms">send</i></div>
+      <div class="sq"><i class="ms">support_agent</i></div>
+      <div class="me"><b>D</b><i class="ms">expand_more</i></div>
+    </div>
+  </header>
+
+  <div class="main">
+    <nav class="sb" aria-label="Profiles sidebar">
+      <div class="seg"><button class="on">Mobile</button><button>Browser</button></div>
+      <button class="it" id="it-all"><i class="ms">grid_view</i>All profiles<span class="c">4</span></button>
+      <button class="it fold"><i class="ms">cloud</i>Library</button>
+      <button class="it fold"><i class="ms">star</i>Favorites</button>
+      <button class="it" id="it-ai"><i class="ms">smart_toy</i>AI automation<span class="dot" id="dot" hidden></span>
+        <span class="tip" id="tip" hidden role="dialog" aria-label="AI automation hint"><b>New: connect your AI agent</b><p>Let Claude Code or Codex manage your profiles and cloud phones</p><span class="row"><span role="button" tabindex="0" id="tip-x">Later</span><span class="p" role="button" tabindex="0" id="tip-ok">Open</span></span></span>
+      </button>
+      <div class="sep fold"></div>
+      <div class="fs fold"><div class="srch">Search folders<i class="ms">search</i></div><button class="plus"><i class="ms">add</i></button></div>
+      <button class="it fold"><i class="ms f fold-ic">folder</i>Default folder<span class="c">4</span></button>
+      <div class="stats fold" id="stats"></div>
+    </nav>
+
+    <main class="card">
+      <section id="list" hidden>
+        <div class="tb">
+          <div class="cr"><button><i class="ms">add</i>Create</button><button aria-label="More create options"><i class="ms">expand_more</i></button></div>
+          <div class="acts" aria-hidden="true"><i class="ms">play_circle</i><i class="ms">stop_circle</i><i class="ms">zoom_in</i><i class="ms">swap_vert</i><i class="ms d">sync</i><i class="ms">edit</i><i class="ms">pan_tool</i><i class="ms d">sell</i><i class="ms">drive_file_move</i><i class="ms">upload</i><i class="ms">delete</i></div>
+          <div class="q"><i class="ms">search</i>Search<i class="ms">tune</i></div>
+          <div class="lc"><i class="ms f">school</i></div>
+        </div>
+        <div class="tw"><table><thead><tr><th><span class="cb"></span></th><th></th><th></th><th>Profile name</th><th>App</th><th>Serial no.</th><th>Profile ID</th><th>Folder</th><th>Tags</th><th>Notes</th><th>Device info</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+        <div class="foot"><span></span><div class="pg">Rows per page<span class="sel">10<i class="ms">expand_more</i></span><i class="ms">chevron_left</i>1-4 of 4<i class="ms">chevron_right</i></div></div>
+      </section>
+
+      <section class="guide" id="guide">
+        <div class="top">
+          <div>
+            <h1>Connect your AI agent</h1>
+            <p class="lead">Works with <span class="ag"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Claude Code</span><span class="ag"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>Codex</span> and other agents that run terminal commands</p>
+          </div>
+        </div>
+        <div class="grid">
+          <div>
+            <div class="st"><div class="num">1</div><div><h2>Copy your API token</h2><div id="s1"></div></div></div>
+            <div class="st"><div class="num">2</div><div>
+              <h2>Paste this prompt into your agent</h2>
+              <div class="box"><div class="boxh"><button class="btn pr" id="copy" style="height:32px"><i class="ms">content_copy</i>Copy prompt</button></div><pre id="prompt"></pre></div>
+            </div></div>
+            <div class="st"><div class="num">3</div><div>
+              <h2>Ask it in plain words</h2>
+              <div class="tasks" id="tasks"></div>
+            </div></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <details class="notes">
+    <summary>Prototype notes</summary>
+    <ul>
+      <li>Shell follows the Multilogin 12.19.0 desktop app: header, Mobile/Browser sidebar, profiles table. Info is removed, as in the BRD</li>
+      <li>AI automation sits under Favorites</li>
+      <li>The cloud phone setup is part of the same prompt. The first-visit hint and red dot replace a separate cloud phone onboarding</li>
+      <li>Free plan sees the page too, with the upgrade message: API access is not included in the Free plan</li>
+      <li>Built for today's API access: there is no key manager in the app yet, so step 1 copies the short 30-minute token that Info used to show. It lives 30 minutes and has the user's full role access to the workspace</li>
+      <li>The prompt tells the agent to swap the short token once for an automation token for 1 month (GET /workspace/automation_token) and keep it in .env. With Create token from the BRD, the swap goes away</li>
+      <li>When the key manager ships, step 1 changes to Create key with name, role and expiry. The rest of the page stays</li>
+      <li>Token, workspace ID, folder ID and plan numbers are sample data</li>
+      <li>To confirm: launcher start URL and parameters, and the expiration periods for the automation token</li>
+    </ul>
+  </details>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const S={view:'guide',plan:'pro',hint:false};
+const WS='7c1e4b2a-93d5-4f0e-b8a6-2d51c9e07f34';
+const FD='b52f0d98-1a6c-4e37-9c2b-80e4f61a3d75';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ROWS=[['Cloud phone CLI (3)','897995','647235291786117293','Android 14',1],['Cloud phone CLI (2)','897994','647235291786051757','Android 14',0],['Cloud phone CLI (1)','897993','647235291785986221','Android 14',0],['Default profile name','897973','647233606967623706','Android 16',0]];
+const TASKS=[['group_add','Create 5 profiles for TikTok in "Default folder", each with its own US proxy'],['play_circle','Start "TikTok 1" and scroll the For You feed for 5 minutes like a real user'],['search','In "Shop 1", search Amazon for "wireless earbuds" and save the top 10 prices to a CSV'],['smartphone','Start a cloud phone, install Instagram from Google Play and send me a screenshot']];
+
+function promptParts(){
+  const p=[['h','Connect to my Multilogin X workspace and help me automate it.'],['',''],['h','Access'],
+    ['','- I\'ll paste a short token from Multilogin. It works for 30 minutes. Right away swap it for a long one:'],
+    ['','  GET https://api.multilogin.com/workspace/automation_token?expiration_period=1mo'],
+    ['','  Header: Authorization: Bearer <short token>. The new token is in data.token.'],
+    ['','- Save the new token in .env as MULTILOGIN_API_TOKEN and use only it. Never print or log either token.'],
+    ['v','- Workspace ID: '+WS],['v','- Default folder ID: '+FD],
+    ['','- API reference: https://documenter.getpostman.com/view/28533318/2s946h9Cv9']];
+  p.push(['',''],['h','Browser profiles'],
+    ['','- Manage profiles with the API at https://api.multilogin.com: create, update, search, delete.'],
+    ['','- Start a profile through the launcher (the Multilogin desktop app must be running):'],
+    ['','  GET https://launcher.mlx.yt:45001/api/v2/profile/f/{folder_id}/p/{profile_id}/start?automation_type=playwright'],
+    ['','  Connect Playwright, Puppeteer or Selenium to the returned port. Stop the profile when done.']);
+  p.push(['',''],['h','Cloud phones'],
+    ['','- Use https://github.com/multilogin/multilogin-cloud-phone-agent and follow its AGENTS.md.'],
+    ['','- The toolkit reads the token as MLX_TOKEN: set it from MULTILOGIN_API_TOKEN.'],
+    ['','- Run `make doctor` first. Always stop the phone when the task ends: minutes are billed.']);
+  p.push(['',''],['h','Rules'],
+    ['','- Ask me before deleting anything or spending paid resources (proxy traffic, phone minutes).'],
+    ['','- If the API answers 401, the long token has expired: ask me for a new short token and swap it again.'],
+    ['','- First check the token and list my folders, profiles and cloud phones. Don\'t start anything yet. Then ask what I need.']);
+  return p;
+}
+const promptText=()=>promptParts().map(x=>x[1]).join('\n');
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1800)}
+function fallback(text){const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();return ok}
+function copy(text,msg){
+  const done=()=>toast(msg||'Copied');
+  const fb=()=>fallback(text)?done():toast('Select the text and copy it');
+  try{navigator.clipboard.writeText(text).then(done,fb)}catch(e){fb()}
+}
+
+function render(){
+  $('list').hidden=S.view!=='list';$('guide').hidden=S.view!=='guide';
+  $('it-all').classList.toggle('on',S.view==='list');$('it-ai').classList.toggle('on',S.view==='guide');
+  const st=S.plan==='pro'
+    ?[['verified','Pro 20','349 days',''],['group','Team','0 / 2',''],['lan','ISP proxies','<span class="pro">PRO</span>','dim'],['grid_view','Profiles','6 / 20','']]
+    :[['verified','Free','<a href="#" onclick="return false">Upgrade</a>',''],['group','Team','0 / 0',''],['lan','ISP proxies','<span class="pro">PRO</span>','dim'],['grid_view','Profiles','4 / 5','']];
+  $('stats').innerHTML=st.map(r=>'<div class="'+r[3]+'"><i class="ms">'+r[0]+'</i>'+r[1]+'<span>'+r[2]+'</span></div>').join('');
+  $('rows').innerHTML=ROWS.map(r=>'<tr><td><span class="cb"></span></td><td><i class="ms">star</i></td><td><span class="pl"><i class="ms f" style="font-size:18px">play_arrow</i></span></td><td>'+esc(r[0])+'<small>00:00</small></td><td>'+(r[4]?'<i class="ms f" style="color:#e5372b">smart_display</i>':'')+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>Default folder</td><td></td><td></td><td>'+r[3]+'</td><td><i class="ms">more_vert</i></td></tr>').join('');
+  $('s1').innerHTML=S.plan==='pro'
+    ?'<p>Works for 30 minutes. Paste it when your agent asks: it swaps the token once for one that lasts a month, so you copy it only once. The agent gets the same access as you (Owner)</p><button class="btn pr" id="copy-tok"><i class="ms">content_copy</i>Copy API token</button>'
+    :'<div class="snack"><div class="bd"><span class="bar"></span><div class="ct"><span class="tt">API access isn\'t included in the Free plan</span><span class="ds">Available from Pro 10</span></div></div><button class="act">Upgrade</button></div>';
+  $('prompt').innerHTML=promptParts().map(x=>{if(x[0]==='h')return '<span class="h">'+esc(x[1])+'</span>';return esc(x[1])}).join('\n');
+  $('tasks').innerHTML=TASKS.map((t,i)=>[t,i]).map(([t,i])=>'<div class="task"><span class="t">'+esc(t[1])+'</span><button data-task="'+i+'" aria-label="Copy example"><i class="ms">content_copy</i></button></div>').join('');
+  $('dot').hidden=!S.hint;$('tip').hidden=!S.hint;
+  const pr=(id,v)=>$(id).setAttribute('aria-pressed',v);
+  pr('v-list',S.view==='list');pr('v-guide',S.view==='guide');pr('pl-pro',S.plan==='pro');pr('pl-free',S.plan==='free');pr('fv-on',S.hint);pr('fv-off',!S.hint);
+}
+
+$('v-list').onclick=()=>{S.view='list';render()};
+$('v-guide').onclick=()=>{S.view='guide';render()};
+$('pl-pro').onclick=()=>{S.plan='pro';render()};
+$('pl-free').onclick=()=>{S.plan='free';render()};
+$('fv-on').onclick=()=>{S.hint=true;S.view='list';render()};
+$('fv-off').onclick=()=>{S.hint=false;render()};
+$('it-all').onclick=()=>{S.view='list';render()};
+$('it-ai').onclick=e=>{if(e.target.closest('.tip'))return;S.view='guide';S.hint=false;render()};
+$('copy').onclick=()=>copy(promptText(),'Prompt copied. Paste it into your agent');
+$('tip-ok').onclick=()=>{S.hint=false;S.view='guide';render()};
+$('tip-x').onclick=()=>{S.hint=false;render()};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-copy]');if(b)copy(b.dataset.copy);
+  if(e.target.closest('#copy-tok'))copy('SAMPLE-API-TOKEN','API token copied');
+  const t=e.target.closest('[data-task]');if(t)copy(TASKS[+t.dataset.task][1],'Example copied');
+});
+render();
+}
+</script>
+</body>
+</html>
